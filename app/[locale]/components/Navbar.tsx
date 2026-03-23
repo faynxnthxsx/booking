@@ -18,10 +18,12 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { href: `/request`, label: t('request') },
-    { href: `/track`, label: t('track') },
-    { href: `/profile`, label: t('profile') },
-  ];
+  { href: `/request`, label: t('request') },
+  { href: `/track`, label: t('track') },
+  { href: `/equipment`, label: t('equipment') },
+  { href: `/return`, label: 'Return' },
+  { href: `/profile`, label: t('profile') },
+];
 
   return (
     <nav className="bg-dark-card border-b border-dark-light p-4 flex justify-between items-center sticky top-0 z-50">

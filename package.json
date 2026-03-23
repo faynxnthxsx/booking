@@ -18,13 +18,17 @@
     "next": "16.2.0",
     "next-intl": "^4.8.3",
     "react": "19.2.4",
+    "react-big-calendar": "^1.19.4",
     "react-dom": "19.2.4",
+    "recharts": "^3.8.0",
+    "resend": "^6.9.4",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
+    "@types/react-big-calendar": "^1.16.3",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",

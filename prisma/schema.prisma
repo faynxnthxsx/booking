@@ -1,3 +1,5 @@
+// prisma/schema.prisma
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,152 +9,57 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// 1. Table ผู้ใช้งาน (รองรับระบบแบน)
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  name          String
-  department    String
-  avatarUrl     String?
-  
-  lateReturnCount Int     @default(0)
-  banUntil      DateTime?
-  lastLateReturnDate DateTime?
-  
-  requests      BorrowRequest[]
-  borrowHistory BorrowHistory[]
-  restrictions  BorrowRestriction[]
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@map("users")
+  id        String    @id @default(cuid())
+  name      String?
+  email     String    @unique
+  image     String?
+  role      Role      @default(USER) // USER หรือ ADMIN
+  isBanned  Boolean   @default(false)   // ระบบแบนคน
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
+// 2. Table อุปกรณ์
 model Equipment {
-  id            String   @id @default(cuid())
-  name          String
-  description   String?
-  imageUrl      String?
-  
-  categoryId    String
-  category      EquipmentCategory @relation(fields: [categoryId], references: [id])
-  status        EquipmentStatus    @default(AVAILABLE)
-  
-  requests      BorrowRequest[]
-  borrowHistory BorrowHistory[]
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@map("equipment")
+  id          String   @id @default(cuid())
+  title       String   // ชื่ออุปกรณ์ เช่น "Sony A7IV"
+  description String?
+  category    String   // เช่น "Camera", "Lens", "Mic"
+  status      Status   @default(AVAILABLE) // ว่าง / ถูกยืม / ซ่อม
+  image       String?  // URL รูปภาพอุปกรณ์
+  bookings    Booking[]
+  createdAt   DateTime @default(now())
 }
 
-model EquipmentCategory {
-  id                    String   @id @default(cuid())
-  name                  String   @unique
-  description           String?
-  
-  maxBorrowDaysGood     Int      @default(7)
-  maxBorrowDaysFair     Int      @default(3)
-  maxBorrowDaysPoor     Int      @default(2)
-  
-  equipment             Equipment[]
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@map("equipment_categories")
-}
-
-model BorrowRequest {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  equipmentId     String
-  equipment       Equipment @relation(fields: [equipmentId], references: [id])
-  
-  startDate       DateTime
-  endDate         DateTime
-  expectedReturnDate DateTime
-  
-  status          BorrowStatus  @default(PENDING)
-  rejectionReason String?
-  
-  approvedAt      DateTime?
-  approvedBy      String?
-  lineMessageId   String?
-  
-  borrowHistory   BorrowHistory?
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@map("borrow_requests")
-}
-
-model BorrowHistory {
-  id                    String   @id @default(cuid())
-  requestId             String   @unique
-  request               BorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  
-  userId                String
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  equipmentId           String
-  equipment             Equipment @relation(fields: [equipmentId], references: [id])
-  
-  expectedReturnDate    DateTime
-  actualReturnDate      DateTime?
-  
-  returnStatus          ReturnStatus?
-  daysLate              Int      @default(0)
-  penaltyLevel          Int?
-  notificationSent      Boolean @default(false)
-  
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-
-  @@map("borrow_history")
-}
-
-model BorrowRestriction {
-  id                String   @id @default(cuid())
-  userId            String
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  restrictionType   RestrictionType
-  maxBorrowDays     Int?
-  banReason         String?
-  banUntil          DateTime?
-  
-  createdAt         DateTime @default(now())
-  expiresAt         DateTime?
-  updatedAt         DateTime @updatedAt
-
-  @@map("borrow_restrictions")
-}
-
-enum BorrowStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  BORROWED
-  RETURNED
-}
-
-enum EquipmentStatus {
+enum Status {
   AVAILABLE
-  BROKEN
-  MAINTENANCE
+  BORROWED
+  REPAIRING
 }
 
-enum ReturnStatus {
-  ON_TIME
-  LATE
+// 3. Table การจอง/ยืม (หัวใจของระบบ)
+model Booking {
+  id           String    @id @default(cuid())
+  userId       String
+  equipmentId  String
+  user         User      @relation(fields: [userId], references: [id])
+  equipment    Equipment @relation(fields: [equipmentId], references: [id])
+  borrowDate   DateTime  @default(now())
+  dueDate      DateTime  // วันที่ต้องคืน
+  returnDate   DateTime? // วันที่คืนจริง
+  status       BookingStatus @default(PENDING)
 }
 
-enum RestrictionType {
-  MAX_DAYS
-  BORROW_BANNED
+enum BookingStatus {
+  PENDING   // รออนุมัติ
+  APPROVED  // ยืมอยู่
+  RETURNED  // คืนแล้ว
+  OVERDUE   // เลท (ใช้ทำระบบ Auto-ban)
 }
