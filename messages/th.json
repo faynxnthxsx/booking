@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "dashboard": "แดชบอร์ด",
+    "request": "ยื่นคำขอ",
+    "track": "ติดตามสถานะ",
+    "equipment": "เช็คอุปกรณ์",
+    "profile": "โปรไฟล์",
+    "logout": "ออกจากระบบ"
+  },
+  "dashboard": {
+    "title": "แดชบอร์ด",
+    "welcomeMessage": "ยินดีต้อนรับ"
+  },
+  "request": {
+    "title": "ยื่นคำขออุปกรณ์",
+    "borrowerName": "ชื่อผู้ยืม",
+    "department": "แผนก",
+    "category": "หมวดหมู่",
+    "equipment": "อุปกรณ์",
+    "borrowDate": "วันที่ยืม",
+    "returnDate": "วันที่คืน",
+    "submit": "ยื่นขออนุมัติ"
+  },
+  "track": {
+    "title": "ติดตามสถานะการยืม",
+    "pending": "รอการอนุมัติ",
+    "approved": "อนุมัติแล้ว",
+    "rejected": "ปฏิเสธ"
+  },
+  "equipment": {
+    "title": "เช็คสถานะอุปกรณ์",
+    "available": "ว่าง",
+    "unavailable": "ไม่ว่าง"
+  },
+  "profile": {
+    "title": "โปรไฟล์",
+    "department": "แผนก"
+  },
+  "common": {
+    "loading": "กำลังโหลด...",
+    "error": "เกิดข้อผิดพลาด",
+    "success": "สำเร็จ"
+  }
+}

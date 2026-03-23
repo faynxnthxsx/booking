@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "request": "Request",
+    "track": "Track Status",
+    "equipment": "Check Equipment",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcomeMessage": "Welcome"
+  },
+  "request": {
+    "title": "Request Equipment",
+    "borrowerName": "Borrower Name",
+    "department": "Department",
+    "category": "Category",
+    "equipment": "Equipment",
+    "borrowDate": "Borrow Date",
+    "returnDate": "Return Date",
+    "submit": "Submit Request"
+  },
+  "track": {
+    "title": "Track Status",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "equipment": {
+    "title": "Check Equipment Status",
+    "available": "Available",
+    "unavailable": "Unavailable"
+  },
+  "profile": {
+    "title": "Profile",
+    "department": "Department"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  }
+}

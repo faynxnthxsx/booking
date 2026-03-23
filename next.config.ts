@@ -1,8 +1,11 @@
-import type { NextConfig } from "next";
+import createNextIntlPlugin from 'next-intl/plugin';
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
+// ชี้ไปที่บ้านใหม่ของไฟล์ i18n
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // ใส่ config อื่นๆ ของคุณตรงนี้ (ถ้ามี)
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

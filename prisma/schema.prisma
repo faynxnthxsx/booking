@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  department    String
+  avatarUrl     String?
+  
+  lateReturnCount Int     @default(0)
+  banUntil      DateTime?
+  lastLateReturnDate DateTime?
+  
+  requests      BorrowRequest[]
+  borrowHistory BorrowHistory[]
+  restrictions  BorrowRestriction[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Equipment {
+  id            String   @id @default(cuid())
+  name          String
+  description   String?
+  imageUrl      String?
+  
+  categoryId    String
+  category      EquipmentCategory @relation(fields: [categoryId], references: [id])
+  status        EquipmentStatus    @default(AVAILABLE)
+  
+  requests      BorrowRequest[]
+  borrowHistory BorrowHistory[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("equipment")
+}
+
+model EquipmentCategory {
+  id                    String   @id @default(cuid())
+  name                  String   @unique
+  description           String?
+  
+  maxBorrowDaysGood     Int      @default(7)
+  maxBorrowDaysFair     Int      @default(3)
+  maxBorrowDaysPoor     Int      @default(2)
+  
+  equipment             Equipment[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("equipment_categories")
+}
+
+model BorrowRequest {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  equipmentId     String
+  equipment       Equipment @relation(fields: [equipmentId], references: [id])
+  
+  startDate       DateTime
+  endDate         DateTime
+  expectedReturnDate DateTime
+  
+  status          BorrowStatus  @default(PENDING)
+  rejectionReason String?
+  
+  approvedAt      DateTime?
+  approvedBy      String?
+  lineMessageId   String?
+  
+  borrowHistory   BorrowHistory?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("borrow_requests")
+}
+
+model BorrowHistory {
+  id                    String   @id @default(cuid())
+  requestId             String   @unique
+  request               BorrowRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  equipmentId           String
+  equipment             Equipment @relation(fields: [equipmentId], references: [id])
+  
+  expectedReturnDate    DateTime
+  actualReturnDate      DateTime?
+  
+  returnStatus          ReturnStatus?
+  daysLate              Int      @default(0)
+  penaltyLevel          Int?
+  notificationSent      Boolean @default(false)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("borrow_history")
+}
+
+model BorrowRestriction {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  restrictionType   RestrictionType
+  maxBorrowDays     Int?
+  banReason         String?
+  banUntil          DateTime?
+  
+  createdAt         DateTime @default(now())
+  expiresAt         DateTime?
+  updatedAt         DateTime @updatedAt
+
+  @@map("borrow_restrictions")
+}
+
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  BROKEN
+  MAINTENANCE
+}
+
+enum ReturnStatus {
+  ON_TIME
+  LATE
+}
+
+enum RestrictionType {
+  MAX_DAYS
+  BORROW_BANNED
+}
