@@ -5,10 +5,7 @@ const prisma = new PrismaClient();
 
 export async function GET(request: NextRequest) {
   try {
-    const equipment = await prisma.equipment.findMany({
-      include: { category: true },
-    });
-
+    const equipment = await prisma.equipment.findMany();
     return NextResponse.json(equipment);
   } catch (error) {
     console.error('Get equipment error:', error);
@@ -21,15 +18,15 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, description, categoryId, imageUrl } = await request.json();
+    const { title, description, category, image, status } = await request.json();
 
     const equipment = await prisma.equipment.create({
       data: {
-        name,
+        title,
         description,
-        categoryId,
-        imageUrl,
-        status: 'AVAILABLE',
+        category,
+        image,
+        status: status || 'AVAILABLE',
       },
     });
 

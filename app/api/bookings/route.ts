@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
         user: true,
         equipment: true,
       },
+      orderBy: { borrowDate: 'desc' },
     });
     return NextResponse.json(bookings);
   } catch (error) {
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
         userId,
         equipmentId,
         dueDate: new Date(dueDate),
-        status: 'PENDING',
+        status: 'APPROVED',
       },
     });
 

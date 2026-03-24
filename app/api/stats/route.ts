@@ -5,7 +5,6 @@ const prisma = new PrismaClient();
 
 export async function GET(request: NextRequest) {
   try {
-    // Total borrows by equipment
     const borrowStats = await prisma.booking.groupBy({
       by: ['equipmentId'],
       _count: {
@@ -13,7 +12,6 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    // Get equipment details
     const stats = await Promise.all(
       borrowStats.map(async (stat) => {
         const equipment = await prisma.equipment.findUnique({
@@ -26,20 +24,16 @@ export async function GET(request: NextRequest) {
       })
     );
 
-    // Sort by count
     stats.sort((a, b) => b.count - a.count);
 
-    // Pending bookings
     const pendingCount = await prisma.booking.count({
       where: { status: 'PENDING' },
     });
 
-    // Approved bookings
     const approvedCount = await prisma.booking.count({
       where: { status: 'APPROVED' },
     });
 
-    // Total equipment
     const totalEquipment = await prisma.equipment.count();
 
     return NextResponse.json({

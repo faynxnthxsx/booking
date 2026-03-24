@@ -1,224 +1,177 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
-interface Stats {
-  topEquipment: { name: string; count: number }[];
-  pending: number;
-  approved: number;
-  totalEquipment: number;
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  image?: string;
 }
 
-const COLORS = ['#00d9ff', '#00ff88', '#ffb84d', '#ff6b6b', '#4d9cff'];
+interface Equipment {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  status: string;
+}
 
-export default function Dashboard() {
+export default function RequestPage() {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<any>(null);
+  const searchParams = useSearchParams();
+  const [user, setUser] = useState<User | null>(null);
+  const [equipment, setEquipment] = useState<Equipment[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
+
+  const [formData, setFormData] = useState({
+    equipmentId: searchParams.get('equipmentId') || '',
+    dueDate: '',
+  });
 
   useEffect(() => {
-    const fetchStats = async () => {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      router.push(`/${locale}/auth`);
+      return;
+    }
+    setUser(JSON.parse(storedUser));
+
+    const fetchEquipment = async () => {
       try {
-        const res = await fetch('/api/stats');
+        const res = await fetch('/api/equipment');
         const data = await res.json();
-        setStats(data);
+        setEquipment(Array.isArray(data) ? data.filter((e: Equipment) => e.status === 'AVAILABLE') : []);
       } catch (err) {
         console.error('Error:', err);
-      } finally {
-        setLoading(false);
       }
     };
 
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) setUser(JSON.parse(storedUser));
+    fetchEquipment();
+  }, [locale, router]);
 
-    fetchStats();
-  }, []);
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    localStorage.removeItem('session');
-    localStorage.removeItem('user');
-    router.push(`/${locale}/auth`);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  return (
-    <div className="flex min-h-screen bg-dark-bg">
-      {/* Sidebar */}
-      <aside className="w-64 bg-dark-card border-r border-dark-light p-6 sticky top-0 h-screen overflow-y-auto">
-        {/* Logo */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-accent-cyan">Equipment</h1>
-          <p className="text-gray-400 text-sm">Booking System</p>
-        </div>
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccess('');
 
-        {/* User Info */}
-        {user && (
-          <div className="mb-8 p-4 bg-dark-light rounded-lg border border-dark-light">
-            <div className="flex items-center gap-3 mb-3">
-              <img
-                src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`}
-                alt="avatar"
-                className="w-10 h-10 rounded-full"
-              />
-              <div>
-                <p className="text-white font-bold text-sm">{user.name}</p>
-                <p className="text-gray-400 text-xs truncate">{user.email}</p>
-              </div>
-            </div>
+    try {
+      if (!user) throw new Error('User not logged in');
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user.id,
+          equipmentId: formData.equipmentId,
+          dueDate: formData.dueDate,
+        }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Request failed');
+      }
+
+      setSuccess('✅ Booking created successfully!');
+      setFormData({ equipmentId: '', dueDate: '' });
+      setTimeout(() => router.push(`/${locale}/track`), 1500);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error submitting request');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!user) return <p className="text-gray-400 p-8">Loading...</p>;
+
+  return (
+    <main className="min-h-screen bg-dark-bg p-8">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-4xl font-bold text-white mb-8">Request Equipment</h1>
+
+        {error && (
+          <div className="bg-accent-red bg-opacity-20 border border-accent-red text-accent-red p-4 rounded mb-6">
+            {error}
           </div>
         )}
 
-        {/* Navigation */}
-        <nav className="space-y-2 mb-8">
-          <Link
-            href={`/${locale}`}
-            className="block px-4 py-3 rounded-lg bg-accent-cyan text-dark-bg font-bold transition hover:opacity-80"
-          >
-            📊 Dashboard
-          </Link>
-          <Link
-            href={`/${locale}/equipment`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            📦 Equipment
-          </Link>
-          <Link
-            href={`/${locale}/request`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            📝 Request
-          </Link>
-          <Link
-            href={`/${locale}/track`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            📍 Track
-          </Link>
-          <Link
-            href={`/${locale}/calendar`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            📅 Calendar
-          </Link>
-          <Link
-            href={`/${locale}/scanner`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            🔲 Scanner
-          </Link>
-          <Link
-            href={`/${locale}/return`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            ↩️ Return
-          </Link>
-          <Link
-            href={`/${locale}/profile`}
-            className="block px-4 py-3 rounded-lg text-white hover:bg-dark-light transition"
-          >
-            👤 Profile
-          </Link>
-        </nav>
+        {success && (
+          <div className="bg-accent-green bg-opacity-20 border border-accent-green text-accent-green p-4 rounded mb-6">
+            {success}
+          </div>
+        )}
 
-        {/* Logout */}
-        <button
-          onClick={handleLogout}
-          className="w-full px-4 py-3 rounded-lg bg-accent-red text-white font-bold hover:opacity-80 transition"
-        >
-          Logout
-        </button>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 p-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-12">
-            <h1 className="text-4xl font-bold text-white mb-2">
-              {t('dashboard.welcomeMessage')}
-            </h1>
-            <p className="text-gray-400">
-              Summary of equipment borrowing and statistics
-            </p>
+        <form onSubmit={handleSubmit} className="bg-dark-card border border-dark-light rounded-lg p-8 space-y-6">
+          {/* User Info */}
+          <div className="bg-dark-light rounded-lg p-6 flex items-center gap-6">
+            <img
+              src={user.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.email}`}
+              alt="avatar"
+              className="w-20 h-20 rounded-full"
+            />
+            <div>
+              <h2 className="text-xl font-bold text-white">{user.name}</h2>
+              <p className="text-gray-400">{user.email}</p>
+            </div>
           </div>
 
-          {loading ? (
-            <p className="text-gray-400">{t('common.loading')}</p>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Stats Cards */}
-              <div className="space-y-6">
-                <div className="bg-dark-card border border-dark-light rounded-lg p-6">
-                  <p className="text-gray-400 text-sm mb-2">Total Equipment</p>
-                  <p className="text-4xl font-bold text-accent-cyan">
-                    {stats?.totalEquipment || 0}
-                  </p>
-                </div>
+          {/* Equipment */}
+          <div>
+            <label className="block text-white font-bold mb-3">Equipment *</label>
+            <select
+              name="equipmentId"
+              value={formData.equipmentId}
+              onChange={handleChange}
+              required
+              className="w-full bg-dark-light text-white px-4 py-3 rounded border border-dark-light focus:border-accent-cyan outline-none transition"
+            >
+              <option value="">Select Equipment</option>
+              {equipment.map((eq) => (
+                <option key={eq.id} value={eq.id}>
+                  {eq.title} - {eq.category}
+                </option>
+              ))}
+            </select>
+          </div>
 
-                <div className="bg-dark-card border border-dark-light rounded-lg p-6">
-                  <p className="text-gray-400 text-sm mb-2">Pending Requests</p>
-                  <p className="text-4xl font-bold text-accent-orange">
-                    {stats?.pending || 0}
-                  </p>
-                </div>
+          {/* Due Date */}
+          <div>
+            <label className="block text-white font-bold mb-3">Return Date *</label>
+            <input
+              type="date"
+              name="dueDate"
+              value={formData.dueDate}
+              onChange={handleChange}
+              required
+              min={new Date().toISOString().split('T')[0]}
+              className="w-full bg-dark-light text-white px-4 py-3 rounded border border-dark-light focus:border-accent-cyan outline-none transition"
+            />
+          </div>
 
-                <div className="bg-dark-card border border-dark-light rounded-lg p-6">
-                  <p className="text-gray-400 text-sm mb-2">Approved Requests</p>
-                  <p className="text-4xl font-bold text-accent-green">
-                    {stats?.approved || 0}
-                  </p>
-                </div>
-              </div>
-
-              {/* Pie Chart */}
-              <div className="lg:col-span-2 bg-dark-card border border-dark-light rounded-lg p-6">
-                <h2 className="text-xl font-bold text-white mb-6">
-                  Top 5 Most Borrowed Equipment
-                </h2>
-                <ResponsiveContainer width="100%" height={400}>
-                  <PieChart>
-                    <Pie
-                      data={stats?.topEquipment || []}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, count }) => `${name}: ${count}`}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="count"
-                    >
-                      {(stats?.topEquipment || []).map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={COLORS[index % COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#252d3d',
-                        border: '1px solid #2e3847',
-                        borderRadius: '8px',
-                        color: '#fff',
-                      }}
-                    />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-accent-cyan text-dark-bg font-bold py-3 rounded hover:opacity-80 transition disabled:opacity-50"
+          >
+            {loading ? 'Processing...' : '📝 Create Booking'}
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }
