@@ -1,14 +1,46 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* นำเข้า Tailwind V4 Core */
+@import "tailwindcss";
 
+/* ประกาศ Theme Variables สำหรับใช้งานข้าม Component */
+@theme {
+  /* ฟอนต์เดียวทั้งแอป มาจาก next/font ใน layout.tsx (รองรับภาษาไทยโดยเฉพาะ) */
+  --font-sans: var(--font-noto-thai), ui-sans-serif, system-ui, sans-serif;
+
+  /* ☀️ LIGHT MODE (สว่างแบบโปร มีเงา) */
+  --color-primary-light: #f8fafc;
+  --color-card-light: #ffffff;
+  --color-accent-light: #008fbb;
+
+  /* 🌙 DARK MODE — ปรับให้ตรงกับสีที่ทุกหน้าใช้จริง (ของเดิมประกาศไว้ #111827 แต่ไม่มีหน้าไหนใช้เลย) */
+  --color-primary-dark: #060913;
+  --color-card-dark: #15192b;
+  --color-surface-dark: #0b101e;
+  --color-accent-dark: #00d9ff;
+
+  /* สี Utility ของเดิม */
+  --color-accent-cyan: #00d9ff;
+  --color-accent-red: #ef4444;
+  --color-accent-orange: #f59e0b;
+}
+
+/* บังคับใช้ Dark Mode แบบ Class Strategy ตาม Architecture ของ Next-Themes */
+@variant dark (&:where(.dark, .dark *));
+
+/* --- Global Resets --- */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  background-color: #1a1f2e;
-  color: #ffffff;
+/* ป้องกัน Media Elements ล้น Container */
+svg, img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Fix สี Dropdown Options ไม่ให้กลืนกับพื้นหลังในบางเบราว์เซอร์ */
+option {
+  color: #1a1c26;
+  background-color: #ffffff;
 }
