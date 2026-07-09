@@ -1,15 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { Eye, EyeOff, Mail } from 'lucide-react';
 
-export default function AuthPage() {
+function AuthPageContent() {
   const locale = useLocale();
   const t = useTranslations('auth');
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // 🟢 ปลายทางเดิมก่อนโดนเตะมา login (เช่น สแกน QR ตั๋วคืน/ยืมตอนยังไม่ login)
+  // เช็คว่าเป็น path ภายในเท่านั้น กัน open-redirect ไปโดเมนอื่น
+  const rawNext = searchParams.get('next');
+  const next = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +46,8 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         // 🔴 เปลี่ยนให้เด้งไปหน้าตรวจบัตร (check-role) แทนการไปหน้า admin ตรงๆ
-        router.push(`/${locale}/check-role`);
+        // 🟢 ถ้ามี next ให้กลับไปที่นั่นตรงๆ เลย ข้าม role-routing ของ check-role
+        router.push(next || `/${locale}/check-role`);
         router.refresh();
       } else {
         const { error } = await supabase.auth.signUp({ email, password });
@@ -79,10 +85,13 @@ export default function AuthPage() {
 
   const signInWithGoogle = async () => {
     try {
+      // 🟢 ส่ง next ผ่าน check-role ไปด้วย (ต้องเป็น query param เพราะ Google
+      // OAuth เป็น full-page navigation คนละรอบ state ในเครื่องหายหมด)
+      const checkRoleUrl = `${window.location.origin}/${locale}/check-role${next ? `?next=${encodeURIComponent(next)}` : ''}`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         // 🔴 เปลี่ยน URL ขากลับ ให้เด้งมาที่หน้าตรวจบัตร (check-role)
-        options: { redirectTo: `${window.location.origin}/${locale}/check-role` },
+        options: { redirectTo: checkRoleUrl },
       });
       if (error) throw error;
     } catch (error) {
@@ -242,5 +251,13 @@ export default function AuthPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<div className="!w-full !min-h-screen !bg-slate-50 dark:!bg-[#060913]" />}>
+      <AuthPageContent />
+    </Suspense>
   );
 }

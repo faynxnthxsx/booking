@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { PackageCheck, Search } from 'lucide-react';
+import BorrowReturnTabs from '../../components/BorrowReturnTabs';
 
 type RequestRow = {
   id: string;
@@ -92,13 +93,16 @@ function ReturnPageContent() {
     <div className="!w-full !min-h-screen !bg-slate-50 dark:!bg-[#060913] !flex !justify-center !pb-32 !font-sans !transition-colors !duration-300">
       <div className="!w-full !max-w-[640px] !px-4 md:!px-8 !flex !flex-col !gap-8" style={{ paddingTop: '4rem' }}>
 
-        <div className="!flex !flex-col !text-left !mb-2">
-          <h1 className="!text-3xl md:!text-4xl !font-extrabold !text-slate-900 dark:!text-white !tracking-tight !mb-2">
-            {locale === 'en' ? 'Return Equipment' : 'คืนอุปกรณ์'}
-          </h1>
-          <p className="!text-slate-500 dark:!text-slate-400 !text-sm md:!text-base">
-            {locale === 'en' ? 'Paste the reference ID / QR code value from the borrow ticket.' : 'วางรหัสอ้างอิง (Ref ID) จากตั๋ว QR ในหน้าติดตามสถานะ เพื่อทำการคืนอุปกรณ์'}
-          </p>
+        <div className="!flex !flex-col !text-left !mb-2 !gap-4">
+          <div>
+            <h1 className="!text-3xl md:!text-4xl !font-extrabold !text-slate-900 dark:!text-white !tracking-tight !mb-2">
+              {locale === 'en' ? 'Return Equipment' : 'คืนอุปกรณ์'}
+            </h1>
+            <p className="!text-slate-500 dark:!text-slate-400 !text-sm md:!text-base">
+              {locale === 'en' ? 'Paste the reference ID / QR code value from the borrow ticket.' : 'วางรหัสอ้างอิง (Ref ID) จากตั๋ว QR ในหน้าติดตามสถานะ เพื่อทำการคืนอุปกรณ์'}
+            </p>
+          </div>
+          <BorrowReturnTabs active="return" />
         </div>
 
         <form onSubmit={handleSearch} className="!flex !flex-col sm:!flex-row !gap-3 !w-full">

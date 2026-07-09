@@ -163,9 +163,22 @@ export default function TrackPage() {
                   </div>
                 )}
               </div>
-              <p className="!text-xs !text-slate-500 dark:!text-slate-400 !mb-6 !text-center">
+              <p className="!text-xs !text-slate-500 dark:!text-slate-400 !mb-2 !text-center">
                 {locale === 'en' ? 'Scan with your phone camera to open the return page' : 'สแกนด้วยกล้องมือถือเพื่อเปิดหน้าคืนอุปกรณ์'}
               </p>
+
+              {/* 🟢 โชว์รหัสอ้างอิงเป็นตัวหนังสือด้วย เผื่อสแกนไม่ได้ จะได้ก๊อปไปวางในหน้าคืนเองได้ */}
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(selectedTicket.id);
+                  alert(locale === 'en' ? 'Reference ID copied!' : 'คัดลอกรหัสอ้างอิงแล้ว!');
+                }}
+                className="!w-full !mb-6 !flex !items-center !justify-between !gap-2 !bg-slate-50 dark:!bg-[#0b101e] !border !border-dashed !border-slate-300 dark:!border-slate-700 !rounded-lg !px-3 !py-2 hover:!border-blue-500 !transition-colors"
+              >
+                <span className="!font-mono !text-[11px] !text-slate-600 dark:!text-slate-300 !truncate">{selectedTicket.id}</span>
+                <span className="!text-[10px] !font-bold !text-blue-600 dark:!text-[#00d9ff] !shrink-0">{locale === 'en' ? 'Copy' : 'คัดลอก'}</span>
+              </button>
 
               <div className="!w-full !bg-slate-50 dark:!bg-[#0b101e] !rounded-xl !p-5 !border !border-slate-100 dark:!border-slate-800 !flex !flex-col !gap-3">
                 <div className="!flex !justify-between !text-sm"><span className="!text-slate-500">{t('borrower')}</span><span className="!font-bold dark:!text-white">{selectedTicket.borrower_name}</span></div>

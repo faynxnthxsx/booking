@@ -58,10 +58,21 @@ export default async function proxy(request: NextRequest) {
   const isProtectedPage = !isAuthPage && !isResetPasswordPage && !isCheckRolePage;
 
   if (!user && isProtectedPage) {
-    return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
+    // 🟢 จำหน้าที่ตั้งใจจะไปไว้ใน ?next= เพื่อเด้งกลับมาที่เดิมได้หลัง login
+    // (สำคัญมากสำหรับ flow สแกน QR ที่ยังไม่ได้ login — เดิมเตะไป /login เฉยๆ
+    // แล้วหลุดปลายทางไปเลย ต้องมาเริ่มหาอุปกรณ์/คำขอใหม่เอง)
+    const loginUrl = new URL(`/${locale}/login`, request.url);
+    loginUrl.searchParams.set('next', pathname + request.nextUrl.search);
+    return NextResponse.redirect(loginUrl);
   }
 
   if (user && isAuthPage) {
+    // 🟢 ถ้ามาจากลิงก์ที่มี ?next= (เช่น เพิ่ง login เสร็จจากปลายทางที่ถูกเตะมา)
+    // ให้กลับไปที่นั่นก่อน ไม่งั้นค่อย fallback ไปตามสิทธิ์ผู้ใช้แบบเดิม
+    const next = request.nextUrl.searchParams.get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+      return NextResponse.redirect(new URL(next, request.url));
+    }
     // 🟢 3. ถ้าเป็น Admin ให้เด้งไปหน้าตั้งค่าระบบแทน
     if (isAdmin) {
       return NextResponse.redirect(new URL(`/${locale}/admin/departments`, request.url));

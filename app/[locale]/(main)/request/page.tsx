@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { ChevronDown } from 'lucide-react';
+import BorrowReturnTabs from '../../components/BorrowReturnTabs';
 
 const MAX_BORROW_DAYS = 7;
 
@@ -179,13 +180,16 @@ function RequestFormContent() {
 
       <div className="w-full max-w-[800px] px-4 md:px-8 flex flex-col gap-8 relative z-10" style={{ paddingTop: '4rem' }}>
         
-        <div className="flex flex-col text-left mb-2">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2 transition-colors duration-300">
-            {t('title')}
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base transition-colors duration-300">
-            {locale === 'en' ? `Please fill out the form to request equipment (Maximum borrow limit is ${MAX_BORROW_DAYS} days).` : `กรอกข้อมูลให้ครบถ้วนเพื่อทำการยื่นขอยืมอุปกรณ์จากส่วนกลาง (ระยะเวลายืมสูงสุดไม่เกิน ${MAX_BORROW_DAYS} วัน)`}
-          </p>
+        <div className="flex flex-col text-left mb-2 gap-4">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2 transition-colors duration-300">
+              {t('title')}
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 text-sm md:text-base transition-colors duration-300">
+              {locale === 'en' ? `Please fill out the form to request equipment (Maximum borrow limit is ${MAX_BORROW_DAYS} days).` : `กรอกข้อมูลให้ครบถ้วนเพื่อทำการยื่นขอยืมอุปกรณ์จากส่วนกลาง (ระยะเวลายืมสูงสุดไม่เกิน ${MAX_BORROW_DAYS} วัน)`}
+            </p>
+          </div>
+          <BorrowReturnTabs active="borrow" />
         </div>
 
         <div className="!bg-white dark:!bg-[#15192b] !border !border-slate-200 dark:!border-slate-800 !rounded-2xl !p-6 md:!p-8 !shadow-sm transition-colors duration-300">
