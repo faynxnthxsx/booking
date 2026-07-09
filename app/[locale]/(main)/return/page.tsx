@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useLocale } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { PackageCheck, Search } from 'lucide-react';
 
@@ -15,8 +16,9 @@ type RequestRow = {
   equipment: { title: string } | null;
 };
 
-export default function ReturnPage() {
+function ReturnPageContent() {
   const locale = useLocale();
+  const searchParams = useSearchParams();
   const [requestId, setRequestId] = useState('');
   const [ticket, setTicket] = useState<RequestRow | null>(null);
   const [searching, setSearching] = useState(false);
@@ -29,9 +31,8 @@ export default function ReturnPage() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!requestId.trim()) return;
+  const performSearch = async (id: string) => {
+    if (!id.trim()) return;
     setSearching(true);
     setError('');
     setResult(null);
@@ -41,7 +42,7 @@ export default function ReturnPage() {
       const { data, error: dbError } = await supabase
         .from('requests')
         .select('*, equipment ( title )')
-        .eq('id', requestId.trim())
+        .eq('id', id.trim())
         .single();
 
       if (dbError || !data) throw new Error(locale === 'en' ? 'Request not found' : 'ไม่พบคำขอนี้ในระบบ');
@@ -51,6 +52,21 @@ export default function ReturnPage() {
     } finally {
       setSearching(false);
     }
+  };
+
+  // เปิดผ่านลิงก์ QR ที่สแกนมาจากตั๋ว (มี ?id=...) ให้ค้นหาให้อัตโนมัติเลย
+  useEffect(() => {
+    const idFromLink = searchParams.get('id');
+    if (idFromLink) {
+      setRequestId(idFromLink);
+      performSearch(idFromLink);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    performSearch(requestId);
   };
 
   const handleReturn = async () => {
@@ -157,5 +173,13 @@ export default function ReturnPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ReturnPage() {
+  return (
+    <Suspense fallback={<div className="flex w-full min-h-[50vh] items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div></div>}>
+      <ReturnPageContent />
+    </Suspense>
   );
 }

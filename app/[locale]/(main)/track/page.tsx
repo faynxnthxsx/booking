@@ -14,6 +14,7 @@ export default function TrackPage() {
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<any>(null);
+  const [baseUrl, setBaseUrl] = useState('');
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,6 +23,10 @@ export default function TrackPage() {
 
   // โชว์ประวัติการยืมของตัวเองอัตโนมัติ ไม่ต้องพิมพ์ค้นหาเอง
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setBaseUrl(window.location.origin);
+    }
+
     const loadOwnRequests = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) {
@@ -151,13 +156,16 @@ export default function TrackPage() {
 
               {/* 🟢 โชว์ QR Code ของจริง */}
               <div className="!bg-white !border-2 !border-slate-100 dark:!border-slate-700 !rounded-2xl !p-3 !mb-6 !relative">
-                <QRCode value={selectedTicket.id} size={150} level="H" />
+                <QRCode value={`${baseUrl}/${locale}/return?id=${selectedTicket.id}`} size={150} level="H" />
                 {selectedTicket.status !== 'APPROVED' && (
                   <div className="!absolute !inset-0 !bg-white/90 dark:!bg-slate-900/90 !flex !items-center !justify-center !p-4">
                     <p className="!text-xs !font-bold !text-slate-800 dark:!text-white !text-center">{t('qrPending')}</p>
                   </div>
                 )}
               </div>
+              <p className="!text-xs !text-slate-500 dark:!text-slate-400 !mb-6 !text-center">
+                {locale === 'en' ? 'Scan with your phone camera to open the return page' : 'สแกนด้วยกล้องมือถือเพื่อเปิดหน้าคืนอุปกรณ์'}
+              </p>
 
               <div className="!w-full !bg-slate-50 dark:!bg-[#0b101e] !rounded-xl !p-5 !border !border-slate-100 dark:!border-slate-800 !flex !flex-col !gap-3">
                 <div className="!flex !justify-between !text-sm"><span className="!text-slate-500">{t('borrower')}</span><span className="!font-bold dark:!text-white">{selectedTicket.borrower_name}</span></div>
