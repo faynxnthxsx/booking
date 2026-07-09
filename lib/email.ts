@@ -1,6 +1,11 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// สร้าง client แบบ lazy (ไม่สร้างตอน import) เพื่อไม่ให้ build พังถ้า env var
+// มีปัญหา (เช่น มี newline แฝงมาจากการ copy-paste ใน Vercel dashboard) —
+// จะพังตอน runtime ที่เรียกใช้จริงแทน ซึ่ง catch ไว้อยู่แล้วในแต่ละฟังก์ชันด้านล่าง
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY?.trim());
+}
 
 export async function sendApprovalEmail(
   email: string,
@@ -9,7 +14,7 @@ export async function sendApprovalEmail(
   endDate: string
 ) {
   try {
-    await resend.emails.send({
+    await getResend().emails.send({
       from: 'Equipment Booking <noreply@resend.dev>',
       to: email,
       subject: `Your equipment request has been approved! ✅`,
@@ -35,7 +40,7 @@ export async function sendRejectionEmail(
   reason: string
 ) {
   try {
-    await resend.emails.send({
+    await getResend().emails.send({
       from: 'Equipment Booking <noreply@resend.dev>',
       to: email,
       subject: `Your equipment request has been rejected`,
@@ -56,7 +61,7 @@ export async function sendPenaltyEmail(
   daysLate: number
 ) {
   try {
-    await resend.emails.send({
+    await getResend().emails.send({
       from: 'Equipment Booking <noreply@resend.dev>',
       to: email,
       subject: `⚠️ Late Return Penalty`,

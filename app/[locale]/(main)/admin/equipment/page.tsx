@@ -224,7 +224,7 @@ export default function AdminEquipmentPage() {
                         </span>
                       </td>
                       <td className="!px-6 !py-3 !text-right">
-                        <div className="!flex !items-center !justify-end !gap-2 !opacity-0 group-hover:!opacity-100 !transition-opacity">
+                        <div className="!flex !items-center !justify-end !gap-2 !opacity-100 md:!opacity-0 md:group-hover:!opacity-100 !transition-opacity">
                           <button onClick={() => openEditModal(item)} className="!p-2 !text-slate-400 hover:!text-blue-500 !transition-colors !bg-slate-100 dark:!bg-slate-800 !rounded-lg"><Edit size={16} /></button>
                           <button onClick={() => handleDelete(item.id, item.title)} className="!p-2 !text-slate-400 hover:!text-red-500 !transition-colors !bg-slate-100 dark:!bg-slate-800 !rounded-lg"><Trash2 size={16} /></button>
                         </div>
